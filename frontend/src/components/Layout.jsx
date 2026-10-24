@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { NavLink, useLocation, useMatch, useNavigate } from 'react-router-dom';
 import {
   Avatar,
   Button,
@@ -9,26 +9,33 @@ import {
   Space,
   Typography,
 } from 'antd';
-import { FaGithub, FaHome, FaInfoCircle, FaBars, FaSearch, FaPlus } from 'react-icons/fa';
+import { FaGithub, FaHome, FaInfoCircle, FaBars, FaSearch, FaPlus, FaList } from 'react-icons/fa';
+import CategorySideBar from './CategorySideBar';
 import { apiCall, API_BASE } from './Helper';
 import {
   buttonClass,
   desktopNavClass,
+  directoryAsideClass,
+  directoryToggleActiveClass,
+  directoryToggleClass,
   drawerClass,
   headerClass,
   headerRowClass,
+  iconButtonClass,
   inputClass,
   layoutContainer,
   mobileMenuButtonClass,
+  mobileSiteTitleClass,
   navLinkActiveClass,
   navLinkClass,
   pageClass,
   shellClass,
+  sidebarTitleClass,
   siteTitleClass,
 } from '../styles';
 
 const { Header, Content } = AntLayout;
-const { Text } = Typography;
+const { Text, Title } = Typography;
 
 function NavLinks({ onNavigate }) {
   return (
@@ -58,6 +65,17 @@ export default function Layout({ children }) {
   const [loggedIn, setLoggedIn] = useState(false);
   const [input, setInput] = useState('');
   const [mobileOpen, setMobileOpen] = useState(false);
+  const articleMatch = useMatch('/article/:articleId');
+  const isArticlePage = Boolean(articleMatch);
+  const currentArticleId = articleMatch ? Number(articleMatch.params.articleId) : undefined;
+  const [directoryOpen, setDirectoryOpen] = useState(isArticlePage);
+  const [directoryDrawerOpen, setDirectoryDrawerOpen] = useState(false);
+
+  // The directory is open by default only while reading an article. Moving between articles keeps
+  // whatever the reader chose; entering or leaving the article section resets it.
+  useEffect(() => {
+    setDirectoryOpen(isArticlePage);
+  }, [isArticlePage]);
 
   useEffect(() => {
     apiCall('GET', `${API_BASE}/logged`).then((data) => {
@@ -76,6 +94,15 @@ export default function Layout({ children }) {
 
   const searchValue = useMemo(() => input.trim(), [input]);
 
+  const toggleDirectory = () => {
+    // Below the md breakpoint there is no room for a sidebar column, so use a drawer instead.
+    if (window.matchMedia('(max-width: 767px)').matches) {
+      setDirectoryDrawerOpen(true);
+      return;
+    }
+    setDirectoryOpen((open) => !open);
+  };
+
   const handleLogin = () => {
     window.location.href = `${API_BASE}/auth/github`;
   };
@@ -90,16 +117,24 @@ export default function Layout({ children }) {
   return (
     <AntLayout className={shellClass}>
       <Header className={`${headerClass} !h-auto !leading-none !p-0`}>
-        <div className={`${layoutContainer} py-[18px]`}>
+        <div className={`${layoutContainer} py-[18px] max-md:py-3`}>
           <div className={headerRowClass}>
-            <div className="flex min-w-0 flex-1 items-center gap-6">
-              <Button
-                type="text"
-                icon={<FaBars />}
-                onClick={() => setMobileOpen(true)}
-                className={`${buttonClass} ${mobileMenuButtonClass}`}
-              />
-              <NavLink to="/" end className={`${siteTitleClass} !text-[18px] whitespace-nowrap`}>
+            <div className="flex min-w-0 flex-1 items-center gap-6 max-md:gap-3">
+              {isArticlePage ? (
+                <Button
+                  icon={<FaList />}
+                  onClick={toggleDirectory}
+                  className={`${buttonClass} ${directoryToggleClass} ${iconButtonClass} ${directoryOpen ? directoryToggleActiveClass : ''}`}
+                  aria-label="Browse all posts"
+                  aria-pressed={directoryOpen}
+                >
+                  <span className="max-md:hidden">Browse all posts</span>
+                </Button>
+              ) : (
+                // Keeps the phone title centered when there is no button on the left.
+                <div className="hidden w-10 shrink-0 max-md:block" aria-hidden="true" />
+              )}
+              <NavLink to="/" end className={`${siteTitleClass} ${mobileSiteTitleClass} !text-[18px] whitespace-nowrap`}>
                 ◢ YANRAN_BLOG
               </NavLink>
               <div className="hidden md:flex">
@@ -125,6 +160,13 @@ export default function Layout({ children }) {
                 </Button>
               )}
             </div>
+
+            <Button
+              icon={<FaBars />}
+              onClick={() => setMobileOpen(true)}
+              className={`${buttonClass} ${directoryToggleClass} ${iconButtonClass} ${mobileMenuButtonClass}`}
+              aria-label="Open menu"
+            />
           </div>
         </div>
       </Header>
@@ -140,7 +182,6 @@ export default function Layout({ children }) {
             <div className="flex items-center gap-3 border border-[#4df0ff]/25 bg-[#4df0ff]/5 px-3 py-3">
               <Avatar src={user?.avatar} alt="menu-avatar" />
               <div className="min-w-0">
-                <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#4df0ff]">// WELCOME</div>
                 <div className="truncate font-mono text-[14px] text-[#eaffff]">{user?.username}</div>
               </div>
             </div>
@@ -173,8 +214,31 @@ export default function Layout({ children }) {
         </Space>
       </Drawer>
 
+      <Drawer
+        title="Directory"
+        placement="left"
+        onClose={() => setDirectoryDrawerOpen(false)}
+        open={directoryDrawerOpen}
+        className={drawerClass}
+      >
+        <CategorySideBar article={currentArticleId} onNavigate={() => setDirectoryDrawerOpen(false)} />
+      </Drawer>
+
       <Content>
-        <main className={`${layoutContainer} ${pageClass} py-10 pb-[72px] max-md:pt-7`}>{children}</main>
+        <div
+          className={`${layoutContainer} flex items-start gap-10 py-10 pb-[72px] max-md:pt-7`}
+          data-directory={directoryOpen ? 'open' : 'closed'}
+        >
+          {directoryOpen && (
+            <aside className={directoryAsideClass}>
+              <Typography>
+                <Title level={5} className={sidebarTitleClass}>Directory</Title>
+              </Typography>
+              <CategorySideBar article={currentArticleId} />
+            </aside>
+          )}
+          <main className={`${pageClass} @container min-w-0 flex-1`}>{children}</main>
+        </div>
       </Content>
     </AntLayout>
   );

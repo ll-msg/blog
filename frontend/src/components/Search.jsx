@@ -3,7 +3,6 @@ import { useSearchParams, useNavigate } from 'react-router-dom';
 import { Empty, List, Space, Typography } from 'antd';
 import { apiCall, API_BASE } from './Helper';
 import {
-  brandClass,
   compactHeroTitleClass,
   emptyClass,
   heroCopyClass,

@@ -4,30 +4,27 @@ import {
   Anchor,
   Button,
   Card,
-  Drawer,
   Empty,
   Popconfirm,
   Skeleton,
   Space,
   Typography,
 } from 'antd';
-import { FaTrash, FaEdit, FaEye, FaBars } from 'react-icons/fa';
+import { FaTrash, FaEdit, FaEye } from 'react-icons/fa';
 import { MdTranslate } from 'react-icons/md';
 import { unified } from 'unified';
 import { visit } from 'unist-util-visit';
 import remarkGfm from 'remark-gfm';
 import remarkParse from 'remark-parse';
 import CodeBlock from './CodeBlock';
-import CategorySideBar from './CategorySideBar';
 import { apiCall, API_BASE } from './Helper';
 import {
   articleAsideClass,
   articleBodyClass,
+  articleColumnClass,
   articleLayoutClass,
-  brandClass,
   buttonClass,
   cardClass,
-  drawerClass,
   markdownClass,
   pageClass,
   sidebarTitleClass,
@@ -125,7 +122,6 @@ export default function Article() {
   const { articleId } = useParams();
   const [article, setArticle] = useState(null);
   const [role, setRole] = useState('guest');
-  const [open, setOpen] = useState(false);
   const [prev, setPrev] = useState(null);
   const [next, setNext] = useState(null);
   const [translations, setTranslations] = useState({});
@@ -214,22 +210,8 @@ export default function Article() {
 
   return (
     <Space orientation="vertical" size={24} className={pageClass}>
-      <Button icon={<FaBars />} onClick={() => setOpen(true)} className={`${buttonClass} !w-fit`}>
-        Browse all posts
-      </Button>
-
-      <Drawer
-        title="Directory"
-        placement="left"
-        onClose={() => setOpen(false)}
-        open={open}
-        className={drawerClass}
-      >
-        <CategorySideBar article={article.id} onNavigate={() => setOpen(false)} />
-      </Drawer>
-
       <div className={articleLayoutClass}>
-        <div className="min-w-0">
+        <div className={articleColumnClass}>
             <Space orientation="vertical" size={18} className={pageClass}>
               <Space wrap className="!flex !w-full !justify-between">
                 <Space wrap>
@@ -249,7 +231,6 @@ export default function Article() {
               </Space>
 
               <div>
-                <Text className={brandClass}>// ARTICLE</Text>
                 <Title className="!mb-3 !mt-2 !font-[Orbitron] !font-bold tracking-[0.01em] !text-[#eaffff] [text-shadow:0_0_14px_rgba(77,240,255,0.45)]">{article.title}</Title>
                 <Space wrap size={[12, 8]}>
                   <Text type="secondary">Last modified: {new Date(article.created_at).toLocaleDateString()}</Text>

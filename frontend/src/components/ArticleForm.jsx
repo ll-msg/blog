@@ -4,7 +4,6 @@ import { useNavigate } from 'react-router-dom';
 import CodeBlock from './CodeBlock';
 import { apiCall, API_BASE } from './Helper';
 import {
-  brandClass,
   buttonClass,
   cardClass,
   compactHeroTitleClass,
@@ -80,7 +79,6 @@ export default function ArticleForm({ mode = 'create', article = null }) {
       <Card className={cardClass}>
         <Space orientation="vertical" size={18} className={pageClass}>
           <div>
-            <Text className={brandClass}>Category</Text>
             <Select
               className={`${inputClass} !mt-2 !w-full`}
               placeholder="Select a category"
@@ -94,7 +92,6 @@ export default function ArticleForm({ mode = 'create', article = null }) {
           </div>
 
           <div>
-            <Text className={brandClass}>Title</Text>
             <Input
               className={`${inputClass} !mt-2`}
               value={title}

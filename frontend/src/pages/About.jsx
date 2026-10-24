@@ -2,7 +2,6 @@ import { Button, Card, Space, Typography } from 'antd';
 import { FaGithub } from 'react-icons/fa';
 import { IoMailSharp } from 'react-icons/io5';
 import {
-  brandClass,
   buttonClass,
   cardClass,
   compactHeroTitleClass,
@@ -14,7 +13,7 @@ const { Link, Paragraph, Text, Title } = Typography;
 
 export default function About() {
   return (
-    <Space orientation="vertical" size={28} className={`${pageClass} max-w-[820px]`}>
+    <Space orientation="vertical" size={28} className={`${pageClass} !flex mx-auto max-w-[820px]`}>
       <section>
         <Title className={compactHeroTitleClass}>
           A personal study notebook
@@ -44,7 +43,6 @@ export default function About() {
       <Card className={cardClass}>
         <Space orientation="vertical" size={16}>
           <div>
-            <Text className={brandClass}>Contact</Text>
             <Title level={3} className="!mb-0 !mt-2 !tracking-[-0.03em]">
               Say hello
             </Title>

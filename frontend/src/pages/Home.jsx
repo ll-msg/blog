@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { apiCall, API_BASE } from '../components/Helper';
 import {
-  brandClass,
   buttonClass,
   cardClass,
   heroActionsClass,
@@ -39,7 +38,6 @@ export default function Home() {
   return (
     <Space orientation="vertical" size={32} className={pageStackClass}>
       <section className={`${heroSectionClass} border-b border-[#4df0ff]/20 pb-8`}>
-        <div className={brandClass}>// SYSTEM ONLINE</div>
         <Title className={heroTitleClass}>A reading space for study notes.</Title>
         <Paragraph className={`${heroCopyClass} hud-cursor`}>
           &gt; 个人学习记录站，不定时更新中
@@ -54,7 +52,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="w-full max-w-[920px]">
+      <section className="mx-auto w-full max-w-[920px]">
         <Space orientation="vertical" size={18} className={pageStackClass}>
           <div className="flex items-end justify-between gap-4 max-sm:flex-col max-sm:items-start">
             <div>
@@ -83,10 +81,10 @@ export default function Home() {
                 className="hud-bracket flex w-full items-start justify-between gap-4 border border-[#4df0ff]/25 bg-[#4df0ff]/5 px-5 py-4 text-left transition hover:border-[#4df0ff]/60 hover:bg-[#4df0ff]/10 hover:shadow-[0_0_18px_rgba(77,240,255,0.15)]"
               >
                 <div className="min-w-0">
-                  <div className="font-mono text-[12px] uppercase tracking-[0.18em] text-[#4df0ff]">
+                  <div className="font-mono text-[17px] uppercase tracking-[0.18em] text-[#4df0ff]">
                     ▸ {category.name}
                   </div>
-                  <Paragraph className="!mb-0 !mt-2 max-w-[640px] !text-[13px] !leading-6 !text-[#9fd8e6]">
+                  <Paragraph className="!mb-0 !mt-2 max-w-[640px] !text-[14px] !leading-6 !text-[#9fd8e6]">
                     {category.description || 'A collection of posts in this topic.'}
                   </Paragraph>
                 </div>
