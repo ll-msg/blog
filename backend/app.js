@@ -12,7 +12,7 @@ const allowedOrigins = [
   "http://localhost:5173",
   "https://blog.vercel.app",
   /\.vercel\.app$/,
-  "https://wangyanran.com"
+  "https://wangyanran.space"
 ];
 
 
@@ -108,7 +108,7 @@ app.get('/health', (req, res) => {
  */
 app.get('/auth/github', passport.authenticate('github'));
 app.get('/auth/github/callback', 
-  passport.authenticate('github', { failureRedirect: `https://wangyanran.com/`, session: false }),
+  passport.authenticate('github', { failureRedirect: `https://wangyanran.space/`, session: false }),
   function(req, res) {
     // Successful authentication, redirect home.
     const userInfo = req.user;
@@ -149,7 +149,7 @@ app.get('/auth/github/callback',
       path: '/token/refresh', //Fixme: fix path
       maxAge: 7*24*60*60*1000
     })
-    res.redirect(`https://wangyanran.com/`); // back to home page with token
+    res.redirect(`https://wangyanran.space/`); // back to home page with token
 });
 
 // refresh token
